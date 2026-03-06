@@ -94,7 +94,7 @@
         </div>
     </main>
 
-    <script src="js/data.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script><script src="js/data.js"></script>
     <script src="js/main.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -103,69 +103,74 @@
             const urlParams = new URLSearchParams(window.location.search);
             const activeCategory = urlParams.get('category');
             
-            let currentProducts = db.getProducts();
+            // Show loading state
+            container.innerHTML = `<div style="text-align:center; grid-column: 1 / -1; padding: 40px;"><h3 style="color:var(--text-muted);">Loading products...</h3></div>`;
 
-            // Set Title & Active Category Sidebar
-            if (activeCategory) {
-                title.textContent = activeCategory;
-                currentProducts = currentProducts.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
-                
-                document.querySelectorAll('#category-filter a').forEach(a => {
-                    a.classList.remove('active');
-                    if(a.dataset.category.toLowerCase() === activeCategory.toLowerCase()) {
-                        a.classList.add('active');
-                    }
-                });
-            }
+            db.getProductsAsync((fetchedProducts) => {
+                let currentProducts = fetchedProducts || [];
 
-            function renderProducts(products) {
-                if (products.length === 0) {
-                    container.innerHTML = `<div style="text-align:center; grid-column: 1 / -1; padding: 40px;"><h3 style="color:var(--text-muted);">No products found in this category.</h3></div>`;
-                    return;
+                // Set Title & Active Category Sidebar
+                if (activeCategory) {
+                    title.textContent = activeCategory;
+                    currentProducts = currentProducts.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
+                    
+                    document.querySelectorAll('#category-filter a').forEach(a => {
+                        a.classList.remove('active');
+                        if(a.dataset.category.toLowerCase() === activeCategory.toLowerCase()) {
+                            a.classList.add('active');
+                        }
+                    });
                 }
 
-                let html = '';
-                products.forEach(p => {
-                    let tagHtml = '';
-                    if(p.tags && p.tags.length > 0) {
-                        const tagClass = p.tags[0] === 'New Arrival' ? 'tag-new' : 'tag-bestseller';
-                        tagHtml = `<span class="product-tag ${tagClass}">${p.tags[0]}</span>`;
+                function renderProducts(products) {
+                    if (products.length === 0) {
+                        container.innerHTML = `<div style="text-align:center; grid-column: 1 / -1; padding: 40px;"><h3 style="color:var(--text-muted);">No products found in this category.</h3></div>`;
+                        return;
                     }
 
-                    html += `
-                    <div class="product-card">
-                        ${tagHtml}
-                        <img src="${p.image}" alt="${p.name}" class="product-image">
-                        <div class="product-info">
-                            <span class="product-category">${p.category}</span>
-                            <h3 class="product-name">${p.name}</h3>
-                            <div class="product-price-row">
-                                <span class="product-price">$${p.price.toFixed(2)}</span>
-                                ${generateRatingHTML(p.rating, p.reviews)}
-                            </div>
-                            <div style="display:flex; gap: 8px;">
-                                <a href="product.html?id=${p.id}" class="btn btn-secondary" style="flex:1;">View Details</a>
-                                <button onclick="addToCart('${p.id}')" class="btn btn-primary" style="padding: 12px;"><i class="fa-solid fa-cart-plus"></i></button>
+                    let html = '';
+                    products.forEach(p => {
+                        let tagHtml = '';
+                        if(p.tags && p.tags.length > 0) {
+                            const tagClass = p.tags[0] === 'New Arrival' ? 'tag-new' : 'tag-bestseller';
+                            tagHtml = `<span class="product-tag ${tagClass}">${p.tags[0]}</span>`;
+                        }
+
+                        html += `
+                        <div class="product-card">
+                            ${tagHtml}
+                            <img src="${p.image}" alt="${p.name}" class="product-image">
+                            <div class="product-info">
+                                <span class="product-category">${p.category}</span>
+                                <h3 class="product-name">${p.name}</h3>
+                                <div class="product-price-row">
+                                    <span class="product-price">$${p.price.toFixed(2)}</span>
+                                    ${generateRatingHTML(p.rating, p.reviews)}
+                                </div>
+                                <div style="display:flex; gap: 8px;">
+                                    <a href="product.html?id=${p.id}" class="btn btn-secondary" style="flex:1;">View Details</a>
+                                    <button onclick="addToCart('${p.id}')" class="btn btn-primary" style="padding: 12px;"><i class="fa-solid fa-cart-plus"></i></button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    `;
+                        `;
+                    });
+                    container.innerHTML = html;
+                }
+
+                // Sorting logic
+                document.getElementById('sort-select').addEventListener('change', (e) => {
+                    const val = e.target.value;
+                    let sorted = [...currentProducts];
+                    if (val === 'price-low') sorted.sort((a,b) => a.price - b.price);
+                    else if (val === 'price-high') sorted.sort((a,b) => b.price - a.price);
+                    else if (val === 'rating') sorted.sort((a,b) => b.rating - a.rating);
+                    renderProducts(sorted);
                 });
-                container.innerHTML = html;
-            }
 
-            // Sorting logic
-            document.getElementById('sort-select').addEventListener('change', (e) => {
-                const val = e.target.value;
-                let sorted = [...currentProducts];
-                if (val === 'price-low') sorted.sort((a,b) => a.price - b.price);
-                else if (val === 'price-high') sorted.sort((a,b) => b.price - a.price);
-                else if (val === 'rating') sorted.sort((a,b) => b.rating - a.rating);
-                renderProducts(sorted);
+                // Initial render
+                renderProducts(currentProducts);
             });
-
-            // Initial render
-            renderProducts(currentProducts);
         });
     </script>
 </body>

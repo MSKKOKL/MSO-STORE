@@ -108,31 +108,31 @@ function updateCartBadge() {
   }
 }
 
-// Global Add to Cart function
+// Global Add to Cart function (Async)
 function addToCart(productId, quantity = 1) {
-  const products = db.getProducts();
-  const product = products.find(p => p.id === productId);
-  if (!product) return;
+  db.getProductsAsync((products) => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
 
-  const cart = db.getCart();
-  const existingItemIndex = cart.findIndex(item => item.id === productId);
+    const cart = db.getCart();
+    const existingItemIndex = cart.findIndex(item => item.id === productId);
 
-  if (existingItemIndex > -1) {
-    // Add quantity constraint based on stock could go here
-    cart[existingItemIndex].quantity += quantity;
-  } else {
-    cart.push({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      quantity: quantity
-    });
-  }
+    if (existingItemIndex > -1) {
+      cart[existingItemIndex].quantity += quantity;
+    } else {
+      cart.push({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        quantity: quantity
+      });
+    }
 
-  db.saveCart(cart);
-  updateCartBadge();
-  alert(product.name + ' added to cart!');
+    db.saveCart(cart);
+    updateCartBadge();
+    alert(product.name + ' added to cart!');
+  });
 }
 
 // Global Rating display generator

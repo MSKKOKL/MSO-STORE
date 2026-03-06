@@ -1,6 +1,25 @@
-// Base configuration and mock database setup
+// Initialize Firebase Realtime Database and Re-architect data flow
+import "https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js";
+import "https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js";
 
-// Mock Initial Products Data
+const firebaseConfig = {
+  apiKey: "AIzaSyDvHGa0VXAoH6pkKw1ztKpDVUdxrUW27NQ",
+  authDomain: "mso-store-5151a.firebaseapp.com",
+  projectId: "mso-store-5151a",
+  storageBucket: "mso-store-5151a.firebasestorage.app",
+  messagingSenderId: "549458035345",
+  appId: "1:549458035345:web:725053c3f7daab98f2f530",
+  measurementId: "G-2FDWC980FQ"
+};
+
+// Initialize Firebase
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const database = firebase.database();
+
+// Mock Initial Products Data (Only pushed once if DB is empty)
 const initialProducts = [
   {
     id: 'p1',
@@ -76,30 +95,78 @@ const initialProducts = [
   }
 ];
 
-// Initialize Data in Local Storage
-function initializeStoreData() {
-  if (!localStorage.getItem('mso_products')) {
-    localStorage.setItem('mso_products', JSON.stringify(initialProducts));
-  }
+// Seed DB if completely empty
+database.ref('products').once('value').then((snapshot) => {
+    if (!snapshot.exists()) {
+        const updates = {};
+        initialProducts.forEach(p => updates[p.id] = p);
+        database.ref('products').set(updates);
+    }
+});
+
+// Initialize Local Data (Cart and Session remain local)
+function initializeLocalStoreData() {
   if (!localStorage.getItem('mso_cart')) {
     localStorage.setItem('mso_cart', JSON.stringify([]));
   }
   if (!localStorage.getItem('mso_users')) {
     localStorage.setItem('mso_users', JSON.stringify([]));
   }
-  if (!localStorage.getItem('mso_orders')) {
-    localStorage.setItem('mso_orders', JSON.stringify([]));
-  }
   if (!localStorage.getItem('mso_auth')) {
     localStorage.setItem('mso_auth', JSON.stringify(null));
   }
 }
+initializeLocalStoreData();
 
-// Data Handling Utilities
+// Core Data Handling Utilities
 const db = {
-  getProducts: () => JSON.parse(localStorage.getItem('mso_products') || '[]'),
-  saveProducts: (products) => localStorage.setItem('mso_products', JSON.stringify(products)),
+  // Asynchronous Database Calls (Firebase)
+  getProductsAsync: function(callback) {
+      database.ref('products').once('value').then((snapshot) => {
+          const products = [];
+          snapshot.forEach(child => {
+              products.push(child.val());
+          });
+          callback(products);
+      });
+  },
   
+  getProductByIdAsync: function(id, callback) {
+      database.ref('products/' + id).once('value').then((snapshot) => {
+          callback(snapshot.val());
+      });
+  },
+
+  saveProductAsync: function(productData, callback) {
+      database.ref('products/' + productData.id).set(productData).then(() => {
+          if(callback) callback();
+      });
+  },
+  
+  deleteProductAsync: function(id, callback) {
+      database.ref('products/' + id).remove().then(() => {
+          if(callback) callback();
+      });
+  },
+
+  getOrdersAsync: function(callback) {
+      // Return list of all global orders
+      database.ref('orders').once('value').then((snapshot) => {
+          const orders = [];
+          snapshot.forEach(child => {
+              orders.push(child.val());
+          });
+          callback(orders);
+      });
+  },
+  
+  saveOrderAsync: function(order, callback) {
+      database.ref('orders/' + order.id).set(order).then(() => {
+          if(callback) callback();
+      });
+  },
+
+  // Synchronous Local Calls (Cart/Auth)
   getCart: () => JSON.parse(localStorage.getItem('mso_cart') || '[]'),
   saveCart: (cart) => localStorage.setItem('mso_cart', JSON.stringify(cart)),
   
@@ -107,6 +174,3 @@ const db = {
   setAuth: (user) => localStorage.setItem('mso_auth', JSON.stringify(user)),
   logout: () => localStorage.setItem('mso_auth', JSON.stringify(null))
 };
-
-// Start initialization
-initializeStoreData();
