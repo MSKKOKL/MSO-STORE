@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Shopping Cart | MSO STORE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .cart-container {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+        }
+        .cart-items {
+            flex: 2;
+        }
+        .cart-summary {
+            flex: 1;
+            background-color: var(--surface-color);
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            height: fit-content;
+        }
+        .cart-item {
+            display: flex;
+            gap: 24px;
+            padding: 24px;
+            background-color: var(--surface-color);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .cart-item img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+        }
+        .item-details {
+            flex: 1;
+        }
+        .item-details h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+        }
+        .item-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 16px;
+        }
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .qty-btn:hover {
+            background-color: var(--border-color);
+        }
+        .remove-btn {
+            color: var(--danger);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .remove-btn:hover {
+            text-decoration: underline;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+        .summary-total {
+            font-size: 1.5rem;
+            font-weight: 800;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .cart-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="main-content">
+        <div class="container" style="margin-top: 40px;">
+            <h1 style="margin-bottom: 8px;">Shopping Cart</h1>
+            <p style="color: var(--text-muted); margin-bottom: 32px;" id="cart-count-text">You have 0 items in your cart.</p>
+
+            <div class="cart-container" id="cart-layout">
+                <!-- Cart Content Injected Here -->
+            </div>
+        </div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', renderCart);
+
+        function updateCartItem(id, change) {
+            let cart = db.getCart();
+            const index = cart.findIndex(c => c.id === id);
+            if (index > -1) {
+                cart[index].quantity += change;
+                if (cart[index].quantity < 1) cart[index].quantity = 1;
+                db.saveCart(cart);
+                updateCartBadge();
+                renderCart();
+            }
+        }
+
+        function removeCartItem(id) {
+            let cart = db.getCart();
+            cart = cart.filter(c => c.id !== id);
+            db.saveCart(cart);
+            updateCartBadge();
+            renderCart();
+        }
+
+        function renderCart() {
+            const layout = document.getElementById('cart-layout');
+            const cart = db.getCart();
+            const countText = document.getElementById('cart-count-text');
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            countText.textContent = `You have ${totalItems} items in your cart.`;
+
+            if (cart.length === 0) {
+                layout.innerHTML = `
+                    <div style="flex:1; text-align:center; padding: 60px; background:var(--surface-color); border-radius:var(--radius-lg); border: 1px solid var(--border-color);">
+                        <i class="fa-solid fa-cart-shopping" style="font-size: 4rem; color: var(--border-color); margin-bottom: 24px;"></i>
+                        <h2>Your cart is empty</h2>
+                        <p style="margin: 16px 0 24px; color: var(--text-muted);">Looks like you haven't added anything yet.</p>
+                        <a href="shop.html" class="btn btn-primary">Start Shopping</a>
+                    </div>
+                `;
+                return;
+            }
+
+            let itemsHtml = '<div class="cart-items">';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                itemsHtml += `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="item-details">
+                            <h3>${item.name}</h3>
+                            <div class="item-price">$${item.price.toFixed(2)}</div>
+                            <div class="qty-controls">
+                                <span style="color:var(--text-muted); font-size: 0.9rem;">Qty:</span>
+                                <button class="qty-btn" onclick="updateCartItem('${item.id}', -1)">-</button>
+                                <span style="font-weight:600; min-width: 20px; text-align:center;">${item.quantity}</span>
+                                <button class="qty-btn" onclick="updateCartItem('${item.id}', 1)">+</button>
+                                <button class="remove-btn" onclick="removeCartItem('${item.id}')" style="margin-left: auto;">
+                                    <i class="fa-solid fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            itemsHtml += '</div>';
+
+            const tax = subtotal * 0.08;
+            const shipping = subtotal > 100 ? 0 : 15;
+            const total = subtotal + tax + shipping;
+
+            const summaryHtml = `
+                <div class="cart-summary">
+                    <h2 style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">Order Summary</h2>
+                    <div class="summary-row">
+                        <span style="color: var(--text-muted);">Subtotal</span>
+                        <span style="font-weight: 600;">$${subtotal.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span style="color: var(--text-muted);">Shipping</span>
+                        <span style="font-weight: 600;">${shipping === 0 ? 'Free' : '$' + shipping.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span style="color: var(--text-muted);">Estimated Tax</span>
+                        <span style="font-weight: 600;">$${tax.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total</span>
+                        <span>$${total.toFixed(2)}</span>
+                    </div>
+                    
+                    <a href="checkout.html" class="btn btn-primary" style="width: 100%; margin-top: 24px; padding: 16px; font-size: 1.1rem; border-radius: var(--radius-full);">
+                        Proceed to Checkout
+                    </a>
+                    
+                    <div style="margin-top: 24px; font-size: 0.85rem; color: var(--text-muted); text-align:center;">
+                        <i class="fa-solid fa-lock" style="margin-right: 4px;"></i> Secure Checkout Guaranteed
+                    </div>
+                </div>
+            `;
+
+            layout.innerHTML = itemsHtml + summaryHtml;
+        }
+    </script>
+</body>
+</html>

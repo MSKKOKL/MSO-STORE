@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout | MSO STORE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .checkout-container {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+        }
+        .checkout-form {
+            flex: 2;
+            background-color: var(--surface-color);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+        .order-summary {
+            flex: 1.2;
+            background-color: var(--bg-color);
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            height: fit-content;
+        }
+        
+        .form-section {
+            margin-bottom: 40px;
+        }
+        .form-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .form-group input:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        /* Summary Items */
+        .summary-item {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .summary-item img {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+        }
+        .summary-item-info {
+            flex: 1;
+        }
+        .summary-item-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .summary-item-price {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .summary-totals {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .summary-total {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 900px) {
+            .checkout-container {
+                flex-direction: column-reverse;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Modal for Order Success */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        .success-icon {
+            font-size: 4rem;
+            color: var(--success);
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="main-content">
+        <div class="container" style="margin-top: 40px;">
+            <div class="checkout-container" id="checkout-layout">
+                <div class="checkout-form">
+                    <form id="order-form">
+                        <div class="form-section">
+                            <h2>1. Customer Information</h2>
+                            <div class="form-grid">
+                                <div class="form-group full">
+                                    <label>Email Address</label>
+                                    <input type="email" id="email" required placeholder="john.doe@example.com">
+                                </div>
+                                <div class="form-group">
+                                    <label>First Name</label>
+                                    <input type="text" id="fname" required placeholder="John">
+                                </div>
+                                <div class="form-group">
+                                    <label>Last Name</label>
+                                    <input type="text" id="lname" required placeholder="Doe">
+                                </div>
+                                <div class="form-group full">
+                                    <label>Phone Number</label>
+                                    <input type="tel" id="phone" required placeholder="(123) 456-7890">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h2>2. Shipping Address</h2>
+                            <div class="form-grid">
+                                <div class="form-group full">
+                                    <label>Street Address</label>
+                                    <input type="text" id="address" required placeholder="123 Main St">
+                                </div>
+                                <div class="form-group">
+                                    <label>City</label>
+                                    <input type="text" id="city" required placeholder="New York">
+                                </div>
+                                <div class="form-group">
+                                    <label>State / Province</label>
+                                    <input type="text" id="state" required placeholder="NY">
+                                </div>
+                                <div class="form-group">
+                                    <label>Zip / Postal Code</label>
+                                    <input type="text" id="zip" required placeholder="10001">
+                                </div>
+                                <div class="form-group">
+                                    <label>Country</label>
+                                    <input type="text" id="country" value="United States" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Mock Payment -->
+                        <div class="form-section">
+                            <h2>3. Payment Method</h2>
+                            <div style="padding: 24px; background-color: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                                    <input type="radio" checked style="width: 20px; height: 20px; accent-color: var(--secondary-color);">
+                                    <label style="font-weight: 600; font-size: 1.1rem;">Cash on Delivery (Mock)</label>
+                                </div>
+                                <p style="color: var(--text-muted); font-size: 0.9rem; margin-left: 32px;">You will pay for your products when they are securely delivered to your door.</p>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 18px; font-size: 1.25rem; border-radius: var(--radius-full);">
+                            Place Order
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="order-summary" id="summary-panel">
+                    <!-- Summary Injected Here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <i class="fa-solid fa-circle-check success-icon"></i>
+            <h2 style="margin-bottom: 16px; font-size: 2rem;">Order Confirmed!</h2>
+            <p style="color: var(--text-muted); margin-bottom: 32px; font-size: 1.1rem;">Thank you for shopping at MSO STORE. Your order <strong id="order-id"></strong> has been placed successfully.</p>
+            <a href="index.html" class="btn btn-primary" style="padding: 14px 32px; border-radius: var(--radius-full);">Continue Shopping</a>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cart = db.getCart();
+            if (cart.length === 0) {
+                window.location.href = 'cart.html';
+                return;
+            }
+
+            renderSummary(cart);
+
+            document.getElementById('order-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                processOrder(cart);
+            });
+            
+            // Auto fill data if logged in
+            const user = db.getAuth();
+            if(user) {
+                document.getElementById('email').value = user.email;
+                if(user.name) {
+                    const parts = user.name.split(' ');
+                    document.getElementById('fname').value = parts[0] || '';
+                    document.getElementById('lname').value = parts.slice(1).join(' ') || '';
+                }
+            }
+        });
+
+        function renderSummary(cart) {
+            let subtotal = 0;
+            let itemsHtml = '<h3 style="margin-bottom: 24px; font-size: 1.25rem;">Order Summary</h3>';
+            
+            cart.forEach(item => {
+                subtotal += (item.price * item.quantity);
+                itemsHtml += `
+                    <div class="summary-item">
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="summary-item-info">
+                            <div class="summary-item-name">${item.name}</div>
+                            <div class="summary-item-price">Qty: ${item.quantity} x $${item.price.toFixed(2)}</div>
+                        </div>
+                        <div style="font-weight: 600;">$${(item.price * item.quantity).toFixed(2)}</div>
+                    </div>
+                `;
+            });
+
+            const tax = subtotal * 0.08;
+            const shipping = subtotal > 100 ? 0 : 15;
+            const total = subtotal + tax + shipping;
+
+            const totalsHtml = `
+                <div class="summary-totals">
+                    <div class="summary-row">
+                        <span style="color: var(--text-muted);">Subtotal</span>
+                        <span style="font-weight: 600;">$${subtotal.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span style="color: var(--text-muted);">Shipping</span>
+                        <span style="font-weight: 600;">${shipping === 0 ? 'Free' : '$' + shipping.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span style="color: var(--text-muted);">Estimated Tax</span>
+                        <span style="font-weight: 600;">$${tax.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total Due</span>
+                        <span style="color: var(--primary-color);">$${total.toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('summary-panel').innerHTML = itemsHtml + totalsHtml;
+        }
+
+        function processOrder(cart) {
+            // Calculate totals
+            let subtotal = 0;
+            cart.forEach(item => subtotal += (item.price * item.quantity));
+            const tax = subtotal * 0.08;
+            const shipping = subtotal > 100 ? 0 : 15;
+            const total = subtotal + tax + shipping;
+
+            // Gather customer data
+            const customer = {
+                name: document.getElementById('fname').value + ' ' + document.getElementById('lname').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: `${document.getElementById('address').value}, ${document.getElementById('city').value}, ${document.getElementById('state').value} ${document.getElementById('zip').value}, ${document.getElementById('country').value}`
+            };
+
+            const order = {
+                id: 'MSO-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                date: new Date().toISOString(),
+                customer: customer,
+                items: cart,
+                total: total,
+                status: 'Processing'
+            };
+
+            // Save order
+            const orders = JSON.parse(localStorage.getItem('mso_orders') || '[]');
+            orders.push(order);
+            localStorage.setItem('mso_orders', JSON.stringify(orders));
+
+            // Clear cart
+            db.saveCart([]);
+            updateCartBadge();
+
+            // Show Success Modal
+            document.getElementById('order-id').textContent = order.id;
+            document.getElementById('success-modal').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

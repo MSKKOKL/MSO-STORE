@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | MSO STORE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .contact-layout {
+            display: flex;
+            gap: 60px;
+            margin-top: 60px;
+        }
+        .contact-info {
+            flex: 1;
+        }
+        .contact-form-container {
+            flex: 1.5;
+            background-color: var(--surface-color);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+        .info-card {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+            align-items: flex-start;
+        }
+        .info-card-icon {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(37, 99, 235, 0.1);
+            color: var(--secondary-color);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-full);
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            outline: none;
+            transition: var(--transition);
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        @media (max-width: 900px) {
+            .contact-layout {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="main-content">
+        <div class="hero" style="margin-top:0; border-radius:0; padding: 60px 0;">
+            <div class="container">
+                <h1 style="color:white; margin:0; font-size:3rem;">Get in Touch</h1>
+                <p style="color:#e2e8f0; margin-top:16px;">We would love to hear from you. Reach out to our customer support.</p>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="contact-layout">
+                <div class="contact-info">
+                    <h2 style="font-size: 2rem; margin-bottom: 40px;">Contact Information</h2>
+                    
+                    <div class="info-card">
+                        <div class="info-card-icon">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom: 8px; font-size: 1.1rem;">Email Us</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 4px;">For general inquiries and support</p>
+                            <a href="mailto:muhammedsaead48@gmail.com" style="color: var(--primary-color); font-weight: 600; font-size: 1.1rem;">muhammedsaead48@gmail.com</a>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-card-icon">
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom: 8px; font-size: 1.1rem;">Call Us</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 4px;">Mon-Fri from 8am to 5pm.</p>
+                            <a href="tel:+1234567890" style="color: var(--primary-color); font-weight: 600; font-size: 1.1rem;">+1 (234) 567-890</a>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-card-icon">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom: 8px; font-size: 1.1rem;">Headquarters</h3>
+                            <p style="color: var(--text-muted); line-height: 1.6;">
+                                MSO STORE Global HQ<br>
+                                123 E-Commerce Blvd, Tech City<br>
+                                World 10001
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form-container">
+                    <h2 style="font-size: 1.75rem; margin-bottom: 32px;">Send us a Message</h2>
+                    <form id="contact-form">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                            <div class="form-group">
+                                <label>First Name</label>
+                                <input type="text" required placeholder="John">
+                            </div>
+                            <div class="form-group">
+                                <label>Last Name</label>
+                                <input type="text" required placeholder="Doe">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" required placeholder="john@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Message</label>
+                            <textarea rows="5" required placeholder="How can we help you?"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 18px; font-size: 1.1rem;">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Your message has been sent to MSO STORE. We will respond shortly.');
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>

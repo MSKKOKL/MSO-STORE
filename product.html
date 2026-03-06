@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | MSO STORE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .product-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-top: 40px;
+        }
+        .product-gallery img {
+            width: 100%;
+            height: auto;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            object-fit: cover;
+            max-height: 600px;
+        }
+        .product-detail-info h1 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+        .product-detail-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary-color);
+            margin: 24px 0;
+        }
+        .product-meta {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .product-description {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            line-height: 1.8;
+        }
+        .stock-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            margin-bottom: 32px;
+        }
+        .stock-status.out {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        .action-row {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            margin-bottom: 40px;
+        }
+        .qty-input {
+            width: 80px;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            font-family: inherit;
+        }
+        
+        .tabs {
+            margin-top: 60px;
+        }
+        .tab-headers {
+            display: flex;
+            gap: 32px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 32px;
+        }
+        .tab-btn {
+            padding: 16px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px;
+        }
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--secondary-color);
+        }
+
+        @media (max-width: 900px) {
+            .product-detail-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="main-content">
+        <div class="container" id="product-container">
+            <!-- Loading or error will be in injected here -->
+            <div style="padding: 100px; text-align: center;">
+                <h2>Loading product...</h2>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('product-container');
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            
+            const products = db.getProducts();
+            const product = products.find(p => p.id === productId);
+
+            if (!product) {
+                container.innerHTML = `
+                    <div style="padding: 100px; text-align: center;">
+                        <h2>Product not found</h2>
+                        <p style="margin:20px 0;">The requested product could not be located.</p>
+                        <a href="shop.html" class="btn btn-primary">Return to Shop</a>
+                    </div>
+                `;
+                return;
+            }
+
+            document.title = `${product.name} | MSO STORE`;
+
+            const inStock = product.stock > 0;
+            const stockStatusHtml = inStock 
+                ? `<div class="stock-status"><i class="fa-solid fa-check-circle"></i> In Stock (${product.stock} available)</div>`
+                : `<div class="stock-status out"><i class="fa-solid fa-xmark-circle"></i> Out of Stock</div>`;
+            
+            const btnState = inStock ? '' : 'disabled';
+            const btnStyle = inStock ? '' : 'opacity: 0.5; cursor: not-allowed;';
+
+            container.innerHTML = `
+                <div class="product-detail-container">
+                    <div class="product-gallery">
+                        <img src="${product.image}" id="main-image" alt="${product.name}">
+                    </div>
+                    <div class="product-detail-info">
+                        <span style="color: var(--secondary-color); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">${product.category}</span>
+                        <h1>${product.name}</h1>
+                        
+                        <div class="product-meta">
+                            ${generateRatingHTML(product.rating, product.reviews + ' Customer Reviews')}
+                            <span style="color: var(--text-muted);">|</span>
+                            <span style="color: var(--text-muted);">SKU: MS-${product.id.toUpperCase()}</span>
+                        </div>
+                        
+                        <div class="product-detail-price">$${product.price.toFixed(2)}</div>
+                        
+                        ${stockStatusHtml}
+                        
+                        <p class="product-description">${product.description}</p>
+                        
+                        <div class="action-row">
+                            <div>
+                                <label style="display:block; margin-bottom: 8px; font-weight:600; font-size: 0.9rem; color: var(--text-muted);">Quantity</label>
+                                <input type="number" id="qty-input" class="qty-input" value="1" min="1" max="${product.stock}" ${btnState}>
+                            </div>
+                            <button id="add-to-cart-btn" class="btn btn-primary" style="padding: 16px 40px; font-size: 1.1rem; flex: 1; border-radius: var(--radius-md); ${btnStyle}" ${btnState}>
+                                <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                            </button>
+                        </div>
+                        
+                        <div style="display: flex; gap: 16px; margin-top: 24px;">
+                            <button class="btn btn-secondary" style="flex: 1;"><i class="fa-regular fa-heart"></i> Add to Wishlist</button>
+                            <button class="btn btn-secondary" style="flex: 1;"><i class="fa-solid fa-share-nodes"></i> Share</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab-headers">
+                        <button class="tab-btn active">Description</button>
+                        <button class="tab-btn">Specifications</button>
+                        <button class="tab-btn">Reviews (${product.reviews})</button>
+                    </div>
+                    <div class="tab-content" style="padding: 24px 0;">
+                        <p style="color: var(--text-muted); line-height: 1.8;">
+                            Experience the premium quality of our ${product.name}. 
+                            Constructed using state-of-the-art materials offering unparalleled durability and style. 
+                            MSO STORE guarantees satisfaction with a 30-day money-back guarantee.
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            if(inStock) {
+                document.getElementById('add-to-cart-btn').addEventListener('click', () => {
+                    const qty = parseInt(document.getElementById('qty-input').value) || 1;
+                    if(qty > product.stock) {
+                        alert(`Only ${product.stock} items available in stock.`);
+                        return;
+                    }
+                    addToCart(product.id, qty);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

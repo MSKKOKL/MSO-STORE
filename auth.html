@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Access | MSO STORE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-container {
+            max-width: 500px;
+            margin: 60px auto;
+            background-color: var(--surface-color);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 32px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 16px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            margin-bottom: -2px;
+            transition: var(--transition);
+        }
+        .auth-tab.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        .auth-form.active {
+            display: block;
+        }
+
+        .auth-group {
+            margin-bottom: 20px;
+        }
+        .auth-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .auth-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .auth-group input:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Profile View styling */
+        .profile-view {
+            text-align: center;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background-color: var(--bg-color);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin: 0 auto 24px;
+        }
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .profile-email {
+            color: var(--text-muted);
+            margin-bottom: 32px;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="main-content">
+        <div class="container" style="min-height: 60vh;">
+            
+            <div id="auth-box" class="auth-container">
+                <!-- If Not Logged In -->
+                <div id="unauth-view">
+                    <div class="auth-tabs">
+                        <div class="auth-tab active" onclick="switchTab('login')">Login</div>
+                        <div class="auth-tab" onclick="switchTab('register')">Register</div>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="login-form" class="auth-form active">
+                        <div class="auth-group">
+                            <label>Email Address</label>
+                            <input type="email" id="login-email" required placeholder="example@email.com">
+                        </div>
+                        <div class="auth-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" required placeholder="••••••••">
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                                <input type="checkbox"> Remember me
+                            </label>
+                            <a href="#" style="font-size: 0.9rem; color: var(--secondary-color);">Forgot Password?</a>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 1.1rem; border-radius: var(--radius-md);">Sign In</button>
+                    </form>
+
+                    <!-- Register Form -->
+                    <form id="register-form" class="auth-form">
+                        <div class="auth-group">
+                            <label>Full Name</label>
+                            <input type="text" id="reg-name" required placeholder="John Doe">
+                        </div>
+                        <div class="auth-group">
+                            <label>Email Address</label>
+                            <input type="email" id="reg-email" required placeholder="example@email.com">
+                        </div>
+                        <div class="auth-group">
+                            <label>Password</label>
+                            <input type="password" id="reg-password" required placeholder="••••••••">
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px;">
+                            By creating an account you agree to our <a href="#" style="color: var(--secondary-color);">Terms</a> & <a href="#" style="color: var(--secondary-color);">Privacy</a>.
+                        </p>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 1.1rem; border-radius: var(--radius-md);">Create Account</button>
+                    </form>
+                </div>
+
+                <!-- If Logged In -->
+                <div id="profile-view" class="profile-view" style="display: none;">
+                    <div class="profile-avatar">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                    <div class="profile-name" id="user-display-name">John Doe</div>
+                    <div class="profile-email" id="user-display-email">john.doe@example.com</div>
+                    
+                    <div id="admin-badge" style="display: none; background: var(--danger); color: white; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 700; width: max-content; margin: 0 auto 24px;">
+                        ADMINISTRATOR
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <a href="#" class="btn btn-secondary" style="width: 100%;">Order History (Coming Soon)</a>
+                        <a href="admin.html" id="admin-dashboard-btn" class="btn btn-primary" style="width: 100%; display: none;">Go to Admin Dashboard</a>
+                        <button onclick="handleLogout()" class="btn btn-secondary" style="width: 100%; color: var(--danger); border-color: var(--danger);">Logout</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthState();
+            
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('register-form').addEventListener('submit', handleRegister);
+        });
+
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if(tab === 'login') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                document.getElementById('login-form').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('register-form').classList.add('active');
+            }
+        }
+
+        function checkAuthState() {
+            const user = db.getAuth();
+            if (user) {
+                document.getElementById('unauth-view').style.display = 'none';
+                document.getElementById('profile-view').style.display = 'block';
+                document.getElementById('user-display-name').textContent = user.name;
+                document.getElementById('user-display-email').textContent = user.email;
+
+                if (user.email === 'muhammedsaead48@gmail.com') {
+                    document.getElementById('admin-badge').style.display = 'block';
+                    document.getElementById('admin-dashboard-btn').style.display = 'block';
+                }
+            } else {
+                document.getElementById('unauth-view').style.display = 'block';
+                document.getElementById('profile-view').style.display = 'none';
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+
+            // In a real app we'd hash the password. Storing in clear text for this mock structure.
+            const users = JSON.parse(localStorage.getItem('mso_users') || '[]');
+            
+            if (users.find(u => u.email === email)) {
+                alert('An account with this email already exists.');
+                return;
+            }
+
+            const newUser = { id: Date.now().toString(), name, email, password };
+            users.push(newUser);
+            localStorage.setItem('mso_users', JSON.stringify(users));
+
+            // Auto log in after registration
+            db.setAuth({ id: newUser.id, name: newUser.name, email: newUser.email });
+            window.location.reload();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            // Special Admin override check
+            if (email === 'muhammedsaead48@gmail.com') {
+                db.setAuth({ id: 'admin_01', name: 'MSO Admin', email: email });
+                window.location.href = 'admin.html';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('mso_users') || '[]');
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                db.setAuth({ id: user.id, name: user.name, email: user.email });
+                window.location.reload();
+            } else {
+                alert('Invalid email or password.');
+            }
+        }
+
+        function handleLogout() {
+            db.logout();
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>
