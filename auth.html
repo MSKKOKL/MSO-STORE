@@ -125,6 +125,11 @@
                             <a href="#" style="font-size: 0.9rem; color: var(--secondary-color);">Forgot Password?</a>
                         </div>
                         <button type="submit" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 1.1rem; border-radius: var(--radius-md);">Sign In</button>
+                        
+                        <div style="margin-top: 32px; padding: 20px; background: #f8fafc; border: 1px dashed var(--border-color); border-radius: var(--radius-md); text-align: center;">
+                            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">Are you the Store Admin?</p>
+                            <a href="#" onclick="document.getElementById('login-email').value='muhammedsaead48@gmail.com'; document.getElementById('login-password').value='123456'; document.getElementById('login-form').dispatchEvent(new Event('submit'));" style="color: var(--danger); font-weight: 700; text-decoration: underline;">Auto-Login as Admin</a>
+                        </div>
                     </form>
 
                     <!-- Register Form -->

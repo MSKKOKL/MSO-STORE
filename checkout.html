@@ -343,18 +343,16 @@
                 status: 'Processing'
             };
 
-            // Save order
-            const orders = JSON.parse(localStorage.getItem('mso_orders') || '[]');
-            orders.push(order);
-            localStorage.setItem('mso_orders', JSON.stringify(orders));
+            // Save order to Firebase
+            db.saveOrderAsync(order, () => {
+                // Clear cart locally
+                db.saveCart([]);
+                updateCartBadge();
 
-            // Clear cart
-            db.saveCart([]);
-            updateCartBadge();
-
-            // Show Success Modal
-            document.getElementById('order-id').textContent = order.id;
-            document.getElementById('success-modal').style.display = 'flex';
+                // Show Success Modal
+                document.getElementById('order-id').textContent = order.id;
+                document.getElementById('success-modal').style.display = 'flex';
+            });
         }
     </script>
 </body>

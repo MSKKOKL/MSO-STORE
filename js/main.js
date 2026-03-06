@@ -80,6 +80,7 @@ function renderFooter() {
               <li><a href="privacy.html">Privacy Policy</a></li>
               <li><a href="terms.html">Terms & Conditions</a></li>
               <li><a href="auth.html">My Account</a></li>
+              <li><a href="admin.html" style="color: var(--secondary-color); font-weight: 600;">Admin Portal</a></li>
             </ul>
           </div>
           <div class="footer-col">
